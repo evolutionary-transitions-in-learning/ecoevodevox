@@ -1,0 +1,46 @@
+# Habituation/Sensitization Experiment Configuration
+# Based on Todd & Miller (1990) "Exploring Adaptive Agency III"
+#
+# This configuration replicates the cluster-tracking evolution experiment.
+# Agents evolve to use temporal regularities (clumps) in food/poison distribution.
+
+seed: 0
+
+# Sequential World Configuration
+world:
+  lifespan: 1000              # Timesteps per agent evaluation
+  clump_scale: 10             # Minimum clump size (N in paper)
+                              # Mean clump length = 2 * clump_scale
+  food_ratio: 0.5             # P(food) in base sequence
+  sensory_accuracy: 0.75      # P(correct perception), 0.5-1.0
+  food_fitness: 1.0           # Fitness for eating food
+  poison_fitness: -1.0        # Fitness for eating poison
+
+# Evolution Configuration (Genetic Algorithm)
+evolution:
+  population_size: 100        # Individuals per generation
+  crossover_rate: 0.8         # Probability of crossover
+  crossover_points: 2         # Two-point crossover (as in paper)
+  mutation_rate: 0.01         # Per-gene mutation probability
+  mutation_sigma: 0.1         # Gaussian mutation std dev
+  linear_scaling: true        # Prevent premature convergence
+  elitism: 1                  # Preserve best individual
+
+# Simulation Configuration
+simulation:
+  max_generations: 2000       # Stop if not converged
+  convergence_threshold: 0.8  # Fraction of optimal fitness to consider "converged"
+  log_interval: 10            # Print progress every N generations
+
+# Neural Network (SimpleRecurrentNetwork)
+# Note: Configured via neural_factory in code, not YAML
+# - 2 units: sensory (linear) + motor (tanh)
+# - 6 evolvable parameters: 4 weights + 2 biases
+# - Time-delay recurrent connections
+
+# Experiment Sweep Parameters (for replicating paper Figure 1)
+# Use scripts/habituation_experiment.py with --sweep flag
+sweep:
+  clump_scale: [1, 5, 10, 20, 40, 80]
+  sensory_accuracy: [0.55, 0.60, 0.70, 0.75, 0.80, 0.90, 0.95]
+  repetitions: 10             # Runs per condition (paper used 5-10)
